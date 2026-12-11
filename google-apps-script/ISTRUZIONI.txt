@@ -1,0 +1,61 @@
+STRUTTURA AGGIORNATA: index.html è nella radice del repository, accanto ad assets e api.
+Estrai lo ZIP e carica il suo contenuto, non lo ZIP stesso e non una cartella contenitore.
+Su Vercel seleziona la radice del repository come Root Directory e modifica eventuali impostazioni precedenti che puntavano a public.
+
+MATRIX HOSPITALITY — VERSIONE CON ESITO NELLA PAGINA
+Queste istruzioni sostituiscono quelle precedenti. Il progetto contiene ora una funzione Vercel in api/contact.js: caricare TUTTO il progetto, non solo index.html.
+
+GOOGLE FOGLIO ESISTENTE
+1. Apri il Google Foglio che vuoi usare. Vai su Estensioni > Apps Script.
+2. Nel progetto associato, inserisci il nuovo google-apps-script/Code.gs. Se ci sono altri script aziendali, conservarli ed evitare funzioni omonime: non cancellarli indiscriminatamente.
+3. Salva. Seleziona setup e premi Esegui. Autorizza con l'account che gestisce il foglio.
+4. Non viene creato un nuovo file Google Sheets. Nel file aperto viene usato il tab Richieste, oppure creato se manca. Le intestazioni vengono aggiunte solo se vuoto. Se ha intestazioni incompatibili lo script si ferma senza sovrascrivere dati: rinomina quel tab, poi riesegui setup.
+5. In Impostazioni progetto > Proprietà script trovi SPREADSHEET_ID (riferimento al file corrente) e SERVER_SECRET. Copia SERVER_SECRET per il passaggio Vercel; non pubblicarlo su GitHub e non inserirlo nell'HTML.
+6. Distribuisci > Nuova distribuzione > Applicazione web. Esegui come: te/proprietario. Accesso: Chiunque, compresi visitatori senza login, se consentito dall'azienda. Il foglio resta privato.
+7. Copia l'URL della Web App terminante /exec, non /dev e non l'URL del foglio.
+8. Se aggiorni questa distribuzione dopo modifiche: Gestisci distribuzioni > Modifica > Nuova versione > Distribuisci. La vecchia distribuzione del precedente progetto non viene aggiornata automaticamente; disattivarla quando non serve più.
+
+VERCEL E GITHUB
+1. Carica nel repository il contenuto della cartella: index.html, assets, api, vercel.json e gli altri file.
+2. Importa il repository in Vercel. Framework: Other; Root Directory: cartella che contiene vercel.json; Output Directory: .; Build Command vuoto.
+3. In Vercel > Settings > Environment Variables inserisci:
+   GOOGLE_SCRIPT_URL = l'URL /exec appena copiato.
+   GOOGLE_SCRIPT_SECRET = il valore di SERVER_SECRET copiato da Apps Script.
+   Abilita gli ambienti nei quali vuoi provare/pubblicare (Production e, se necessario, Preview).
+4. Esegui un nuovo deploy dopo aver salvato le variabili. NON inserire questi valori nel codice HTML. Non occorre una API key Google.
+5. Prova il form sull'URL HTTPS Vercel: la conferma compare sotto il pulsante solo quando il server conferma il salvataggio. Nessuna nuova scheda. Aprire index.html come file locale non permette di provare /api/contact.
+
+VIDEO
+Riquadro centrato, larghezza massima esterna 820 px, proporzione 16:9, immagine e video contenuti senza deformazioni. Su mobile si adatta alla larghezza disponibile.
+Carica il video MP4 (preferibilmente H.264/AAC) in assets/video-hospitality.mp4.
+In index.html cambia:
+const HOSPITALITY_VIDEO_URL = "";
+in:
+const HOSPITALITY_VIDEO_URL = "assets/video-hospitality.mp4";
+Il video appare direttamente nella pagina, con controlli e senza avvio automatico. Finché il percorso è vuoto, video e pulsante restano nascosti. Il poster provvisorio è il render fornito, mostrato interamente: un fotogramma del video potrà sostituirlo in seguito.
+
+PDF ANCORA DA CARICARE
+Il PDF sul disco D: non era accessibile e NON è incluso.
+Caricalo in assets/render-hospitality.pdf. Il pulsante Scarica il render punta a questo percorso: finché manca, il download non funziona.
+L'immagine visibile della sezione resta assets/render-progetto.png.
+
+SICUREZZA, CORS E PRIVACY
+La landing chiama /api/contact sullo stesso dominio Vercel. Vercel chiama Apps Script lato server e legge il JSON di risposta, evitando la lettura CORS cross-origin dal browser. Non usare fetch diretto Google o no-cors.
+La chiave privata condivisa protegge la Web App da invii diretti senza chiave; l'endpoint pubblico Vercel rimane utilizzabile da bot. Sono inclusi validazione, limiti dimensione, campo trappola, neutralizzazione formule, lock e deduplicazione per ID. Non sono inclusi CAPTCHA e rate limiting robusto: valutarli per traffico o abuso elevati.
+Il segreto e l'URL Google restano nelle variabili server. Non loggare i contatti. Google e Vercel applicano propri limiti e quote; nessuna garanzia di consegna è implicita. Timeout dopo la scrittura può dare esito incerto: ritentare senza modifiche dalla stessa pagina conserva l'ID. Ricaricando la pagina o modificando campi si genera un nuovo ID.
+Il modulo non resetta automaticamente i campi, così un errore non fa perdere il testo. Un nuovo clic identico non aggiunge una seconda riga per lo stesso ID.
+Il nuovo server Vercel tratta i dati del modulo: aggiornare la valutazione privacy e l'informativa anche per questo passaggio, oltre a Google. Verificare finalità, basi giuridiche, destinatari, trasferimenti, accordi, tempi di conservazione, diritti e accessi. La validità dei testi privacy preesistenti non è stata certificata.
+Newsletter facoltativa e separata: viene registrata solo la scelta, nessuna iscrizione o email automatica. Definire cancellazione e conservazione: non automatiche. Conservare la versione effettiva di informativa e consensi. Il foglio deve restare privato.
+noindex,nofollow resta presente: rivederlo prima del lancio definitivo.
+
+COLLAUDO
+Prova con dati fittizi: successo e riga nel file scelto; invio ripetuto e una sola riga; newsletter sì/no; email non valida; errore di rete o configurazione e nessuna conferma falsa; CAP con zeri; testo che inizia con =; video desktop/mobile; download PDF.
+Verifiche locali della sintassi e simulazioni non sostituiscono la prova reale dopo deploy. Nessun deploy o accesso al Google Foglio eseguito in questa consegna.
+
+FONTI
+https://developers.google.com/apps-script/guides/bound
+getActiveSpreadsheet viene usato da setup nell'editor: nelle chiamate Web App si usa l'ID memorizzato perché il contesto attivo non è disponibile.
+https://developers.google.com/apps-script/guides/web
+https://vercel.com/docs/functions/runtimes/node-js
+https://developers.google.com/apps-script/guides/services/quotas
+https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/

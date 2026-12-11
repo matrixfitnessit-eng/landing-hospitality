@@ -21,33 +21,76 @@
   const form = document.getElementById('lead-form');
   const status = document.getElementById('form-status');
   const button = form.querySelector('button[type="submit"]');
-  let fingerprint = '', requestId = '', sending = false;
+
+  let fingerprint = '';
+  let requestId = '';
+  let sending = false;
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (sending || !form.reportValidity()) return;
+
     if (!window.crypto || !crypto.randomUUID) {
-      status.textContent = 'Apri la pagina tramite HTTPS con un browser aggiornato.'; return;
+      status.textContent =
+        'Apri la pagina tramite HTTPS con un browser aggiornato.';
+      return;
     }
-    const data = new FormData(form); data.delete('request_id');
+
+    const data = new FormData(form);
+    data.delete('request_id');
+
     const current = JSON.stringify(Array.from(data.entries()));
-    if (current !== fingerprint || !requestId) { fingerprint = current; requestId = crypto.randomUUID(); }
+
+    if (current !== fingerprint || !requestId) {
+      fingerprint = current;
+      requestId = crypto.randomUUID();
+    }
+
     data.set('request_id', requestId);
-    sending = true; button.disabled = true; button.textContent = 'Invio in corso…';
-    form.setAttribute('aria-busy', 'true'); status.textContent = 'Invio in corso…';
+
+    sending = true;
+    button.disabled = true;
+    button.textContent = 'Invio in corso…';
+    form.setAttribute('aria-busy', 'true');
+    status.textContent = 'Invio in corso…';
+
     try {
-      const response = await fetch('/api/contact', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(data)), signal:AbortSignal.timeout(25000)});
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(Object.fromEntries(data)),
+        signal: AbortSignal.timeout(25000)
+      });
+
       const result = await response.json();
+
       if (response.ok && result.ok === true) {
-        status.textContent = 'Grazie! La tua richiesta è stata ricevuta. Ti ricontatteremo presto.';
+        form.reset();
+        fingerprint = '';
+        requestId = '';
+
+        status.textContent =
+          'Grazie! La tua richiesta è stata ricevuta. Ti ricontatteremo presto.';
       } else {
-        status.textContent = result.message || 'Salvataggio non confermato. Riprova senza modificare i campi.';
+        status.textContent =
+          result.message ||
+          'Salvataggio non confermato. Riprova senza modificare i campi.';
       }
-    } catch { status.textContent = 'Salvataggio non confermato. Controlla la connessione e riprova senza modificare i campi.'; }
-    finally { sending = false; button.disabled = false; button.textContent = 'Invia richiesta'; form.removeAttribute('aria-busy'); }
+    } catch {
+      status.textContent =
+        'Salvataggio non confermato. Controlla la connessione e riprova senza modificare i campi.';
+    } finally {
+      sending = false;
+      button.disabled = false;
+      button.textContent = 'Invia richiesta';
+      form.removeAttribute('aria-busy');
+    }
   });
 })();
 </script>
-
 <script>
 // VIDEO: carica il file in public/assets/video-hospitality.mp4 su GitHub.
 // Poi sostituisci la stringa vuota con "assets/video-hospitality.mp4".
